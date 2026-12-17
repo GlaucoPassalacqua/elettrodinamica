@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.pdf binary
+*.stl binary
+*.png binary
+*.zip binary
+*.min.js -diff -text

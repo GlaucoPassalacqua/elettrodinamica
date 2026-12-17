@@ -1,0 +1,76 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Banco di Pohl · Vista esterna</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:20px;max-width:1320px;font-family:'Segoe UI',sans-serif;color:#142f43}h1{font-size:clamp(23px,3vw,32px);letter-spacing:-.7px;margin:4px 0 6px}small{color:#006962;font-weight:700;letter-spacing:1px}p{font-size:15px;margin:5px 0;color:#415769;line-height:1.45}canvas{display:block;width:100%;height:min(64vh,64vw);min-height:290px;touch-action:none;cursor:grab;background:#f2f6f7;border-radius:12px}nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}button{background:white;border:1px solid #bfced3;border-radius:6px;font:600 14px 'Segoe UI';color:inherit;padding:9px 14px;cursor:pointer}button.active{background:#016b65;color:white;border-color:#016b65}footer{display:flex;gap:15px;align-items:center;margin:15px 0}input{flex:1;accent-color:#006962;min-width:60px}output{font-weight:bold;min-width:58px}label,output{font-size:14px} @media(max-width:600px){body{padding:10px}button{font-size:12px;padding:8px}footer{gap:6px}p{font-size:13px}}
+</style>
+<small>ELETTRODINAMICA &nbsp; / &nbsp; PROPOSTA DI MONTAGGIO</small>
+<h1>Le due bobine sul banco</h1>
+<p>Trascina per ruotare il modello. Usa la rotella per ingrandire.</p>
+<nav><button class="active">Sonda estratta</button><button>In misura</button><button>Di lato</button><button>Supporti</button></nav>
+<canvas></canvas><footer><label for="travel">Estrazione della sonda</label><input id="travel" type="range" min="0" max="100" value="100"><output>100 mm</output></footer>
+<p><b id="note">La sonda è fuori dal cilindro.</b> La ghiera sul carrello blocca la posizione. Due selle sostengono i dischi alle estremità.</p>
+<p>Base indicativa di 350 × 194 mm. Supporti e selettori sono proposte di ingombro. Cavi e collegamenti interni omessi.</p>
+<!-- @@LICENSE@@ -->
+<script>@@THREE@@</script>
+<script>
+const T=THREE,geo=@@GEO@@,canvas=document.querySelector('canvas'),render=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+const scene=new T.Scene(),camera=new T.OrthographicCamera(-200,200,130,-130,1,1600),probe=new T.Group(),field=new T.Group();scene.add(probe,field);
+const teal=0x118678,dark=0x20384b,copper=0xce672b,brass=0xe6a24e,blue=0x395b76,gray=0xb9cbd2,snow=0xe3ebec,black=0x152637,orange=0xe97c28;
+const vec=(x,y,z)=>new T.Vector3(x,y,z),mat=(color,metalness=.08)=>new T.MeshStandardMaterial({color,roughness:.48,metalness,side:T.DoubleSide});
+function put(g,m,x=0,y=0,z=0,parent=scene){const a=new T.Mesh(g,typeof m=='number'?mat(m):m);a.position.set(x,y,z);a.castShadow=true;a.receiveShadow=true;parent.add(a);return a}
+function dec(s,type){return new type(Uint8Array.from(atob(s),x=>x.charCodeAt(0)).buffer)}
+function obj(k,co,parent=scene,x=0){let a=geo[k],g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(Float32Array.from(dec(a[0],Int16Array),n=>n/100),3));g.setIndex(new T.BufferAttribute(dec(a[1],Uint16Array),1));g=g.toNonIndexed();g.computeVertexNormals();return put(g,co,x,0,0,parent)}
+const box=(x,y,z,l,w,h,m,parent)=>put(new T.BoxGeometry(l,w,h),m,x,y,z,parent);
+function cylinder(x,y,z,r,h,m,parent){let a=put(new T.CylinderGeometry(r,r,h,40).rotateX(Math.PI/2),m,x,y,z,parent);return a}
+obj('plinth',snow);obj('baseEdge',dark);obj('tray',dark);
+for(let s of [-1,1]){
+for(let x of [-155,146])cylinder(x,-16+s*78,2,10,5,black);
+box(-84,21*s,20,155,8,8,mat(gray,.48));box(-84,21*s,22,157,4,5,dark);
+for(let x of [-165,-4])box(x,21*s,21,6,13,10,blue);
+}
+for(const x of [0,130]){
+ obj('cradle',blue,scene,x);
+ box(x+5,0,19,25,124,6,blue);
+ for(let sign of [-1,1])for(let xx of [x-4,x+14])cylinder(xx,sign*54,22,2.4,1.3,black);
+}
+obj('disc',dark,field);obj('far',dark,field);
+for(let i=0;i<4;i++)obj('p'+i,0x829aa8,field);
+for(let i=40;i<=100;i+=10)obj('s'+i,0x436781,field);
+for(let i=0;i<3;i++)obj('m'+i,teal,probe);
+obj('slide',teal,probe);obj('holder',teal,probe);obj('lock',orange,probe);
+function winding(x,z,r,d,num,pitch,co,group){
+ const geo=new T.TorusGeometry(r,d/2,10,144).rotateY(Math.PI/2);
+ const m=new T.InstancedMesh(geo,mat(co,.46),num);
+ for(let i=0;i<num;i++)m.setMatrixAt(i,new T.Matrix4().makeTranslation(x+(i-(num-1)*.5)*pitch,0,z));
+ m.receiveShadow=true;group.add(m)
+}
+winding(70,85,50.435,.87,100,.87,copper,field);
+winding(70,85,10.3525,.235,30,.235,brass,probe);
+for(let i=0;i<7;i++){
+ let x=-6+22*i;
+ for(let j=0;j<3;j++){cylinder(x,-94+10*j,25,3.8,2,brass);cylinder(x,-94+10*j,26.1,2.5,1,black)}
+ box(x,-79,29,9,18,6,orange);
+ const el=document.createElement('canvas');el.width=128;el.height=64;const cc=el.getContext('2d');cc.fillStyle='white';cc.font='bold 51px Arial';cc.textAlign='center';cc.fillText('G'+(i+1),64,52);
+ const tex=new T.CanvasTexture(el);const plate=put(new T.PlaneGeometry(15,7.5),new T.MeshBasicMaterial({map:tex,transparent:true}),x,-103,24.2);plate.castShadow=false
+}
+for(const x of [-27,149]){cylinder(x,-85,27,6.6,6,x<0?0xc3382a:0x0d1523);cylinder(x,-85,30.5,3.7,1,brass);cylinder(x,-85,31.2,2.2,1,black)}
+render.shadowMap.enabled=true;render.shadowMap.type=T.PCFSoftShadowMap;
+scene.background=new T.Color(0xf1f5f7);scene.add(new T.HemisphereLight(0xfffcf8,0xc0d9eb,1.72));
+let light=new T.DirectionalLight(0xfff8eb,2.23);light.position.set(-215,-215,535);light.castShadow=true;Object.assign(light.shadow.camera,{left:-265,right:265,bottom:-250,top:250,near:1,far:1100});light.shadow.mapSize.set(2048,2048);light.shadow.normalBias=.22;light.shadow.bias=-.0002;scene.add(light);
+let fill=new T.DirectionalLight(0xcbe8ff,1.25);fill.position.set(65,110,120);scene.add(fill);
+let ground=put(new T.PlaneGeometry(3000,3000),new T.ShadowMaterial({opacity:.14}),0,0,-.55);ground.castShadow=false;
+let az,alt,zoom,mode,drag;const slide=document.querySelector('input'),tabs=[...document.querySelectorAll('button')];
+function paint(){
+ let w=canvas.clientWidth,h=canvas.clientHeight,sc=Math.min(w/453,h/291)*zoom;
+ render.setPixelRatio(Math.min(2,window.devicePixelRatio||1));render.setSize(w,h,false);
+ Object.assign(camera,{left:-w/2/sc,right:w/2/sc,top:h/2/sc,bottom:-h/2/sc});
+ let target=vec(0,-12,57);camera.up.set(0,0,1);camera.position.copy(target).add(vec(-Math.sin(az)*Math.cos(alt),-Math.cos(az)*Math.cos(alt),Math.sin(alt)).multiplyScalar(700));camera.lookAt(target);camera.updateProjectionMatrix();probe.position.x=-Number(slide.value);
+ field.visible=mode!==3;document.querySelector('output').textContent=slide.value+' mm';document.querySelector('#note').textContent=mode===3?'Bobina di campo nascosta per mostrare le due selle.':slide.value==0?'In battuta, le due bobine hanno lo stesso centro.':slide.value>=77?'Il rocchetto è fuori dal cilindro.':'La sonda è parzialmente inserita.';
+ render.render(scene,camera)
+}
+function view(i){mode=i;az=[.58,.68,0,.49][i];alt=[.42,.51,.17,.59][i];zoom=[1,1,1.1,1][i];slide.value=[100,0,100,92][i];tabs.forEach((b,j)=>b.classList.toggle('active',i===j));paint()}
+tabs.forEach((b,i)=>b.onclick=()=>view(i));slide.oninput=paint;
+canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY,az,alt];canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(drag){az=drag[2]+(e.clientX-drag[0])*.009;alt=Math.max(.02,Math.min(1.54,drag[3]+(e.clientY-drag[1])*.009));paint()}};
+canvas.onpointerup=canvas.onpointercancel=()=>drag=null;canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.6,Math.min(3,zoom*Math.exp(-e.deltaY*.001)));paint()};
+window.onresize=paint;view(0);
+</script></html>
