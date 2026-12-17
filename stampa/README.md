@@ -1,5 +1,11 @@
 # Stampa del prototipo
 
+## Quattro piani compatti
+
+[Scarica i piani e i 14 pezzi singoli](Bobine-4-piani-e-singoli.zip?raw=1). Stampa due copie del piano 01, due del 02, una del [03](Piastra-e-sonda-x1.stl) e due del 04. Il piano 03 riunisce i vecchi gruppi 03 e 04, il nuovo 04 contiene la dima. I file singoli sono alternative per ristampe. Per rigenerare il pacchetto con Python, NumPy e trimesh esegui `python sorgenti/separa_piani.py`.
+
+## Prima disposizione in cinque gruppi
+
 [Scarica il pacchetto con i cinque gruppi e la relazione](Pohl-stampa-e-montaggio.zip?raw=1). Le quantità si riferiscono a sessioni di stampa dell’intero file.
 
 | File | Copie | Risultato |

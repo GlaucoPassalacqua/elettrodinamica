@@ -14,6 +14,12 @@ Aprire il file HTML scaricato in un browser con WebGL. Trascinare per ruotare il
 |---|---|
 | [![Sonda in misura](disegni/In-misura.png)](disegni/In-misura.png) | [![Selle e carrello](disegni/Supporti.png)](disegni/Supporti.png) |
 
+### Per iniziare in laboratorio
+
+- [Quattro piani di stampa e 14 file singoli](stampa/Bobine-4-piani-e-singoli.zip?raw=1). La piastra e l’esploratrice stanno sullo stesso piano da stampare una volta. Vedi le [quantità e le alternative](stampa/README.md).
+- [Taratura balistica](taratura/README.md) con [schema elettrico](taratura/Schema-taratura-PeakTech.pdf), [lista della spesa](taratura/Taratura-Pohl-lista-e-schema.pdf), prova su carico fittizio e [programmi Arduino in ZIP](taratura/Kit-taratura-Pohl.zip?raw=1).
+- [Strumenti disponibili](documenti/Strumenti.md). L’amperometro della bobina di campo e il galvanometro dell’esploratrice appartengono a due circuiti separati.
+
 ### Punto di partenza
 
 - **Campo** — Sette gusci da 40 a 100 mm, 100 spire per guscio di rame smaltato da 0,80 mm. In serie concorde, a 0,50 A, il modello prevede circa 3,93 mT al centro e 1,37 W nel rame.
