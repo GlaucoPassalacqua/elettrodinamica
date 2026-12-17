@@ -1,0 +1,103 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Avvolgitrice manuale di Pohl</title>
+<style>
+*{box-sizing:border-box}body{max-width:1230px;padding:24px;margin:auto;font:16px/1.45 'Segoe UI',sans-serif;color:#142f43}
+header,nav,footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}
+h1{font-size:clamp(23px,3.8vw,36px);letter-spacing:-.8px;margin:2px 0}
+small{font-size:12px;font-weight:700;color:#016860;letter-spacing:1.55px}
+nav{margin:18px 0 12px;gap:6px}
+button{color:#23435b;font:600 15px 'Segoe UI',sans-serif;border:1px solid #becfd7;background:white;padding:9px 14px;border-radius:6px;cursor:pointer}
+button:hover{background:#edf4f6}button[aria-pressed=true]{background:#075e5a;border-color:#075e5a;color:#fff}
+section{position:relative}canvas{width:100%;height:min(53vh,56vw);min-height:265px;display:block;touch-action:none;cursor:grab;background:#eaf1f3;border-radius:10px}
+aside{position:absolute;top:16px;left:18px;font:600 14px 'Segoe UI';color:#29455b;pointer-events:none}
+footer{padding:14px 0;gap:15px}input{flex:1;accent-color:#076f6b;min-width:110px}
+output{font-weight:600;min-width:178px;font-variant-numeric:tabular-nums}p{margin:4px 0;color:#465e70;font-size:15px}#msg{border-left:4px solid #c17432;padding:5px 14px;color:#213c51}
+@media(max-width:680px){body{padding:12px}button{font-size:13px;padding:7px 9px}footer{gap:6px}aside{font-size:12px;left:10px;top:8px}p{font-size:14px}output{min-width:auto}}
+</style>
+<header><div><small>ELETTRODINAMICA &nbsp; / &nbsp; OFFICINA</small><h1>Avvolgitrice manuale di Pohl</h1></div><div><button id="photo">Salva vista PNG</button> <button id="home">Ripristina vista</button></div></header>
+<p>Trascina per ruotare il modello. Usa la rotella per ingrandire e il cursore per provare il movimento.</p>
+<nav><button>Campo · 100 spire</button><button>Sonda · andata</button><button>Sonda · ritorno</button><button>Contaspire</button><button>Incastro</button></nav>
+<section><canvas aria-label="Modello tridimensionale dell’avvolgitrice"></canvas><aside></aside></section>
+<footer><label for="rot">Giri</label><input id="rot" type="range"><output></output><button id="step">+1 giro</button></footer>
+<p id="msg"></p><p style="font-size:13px;margin-top:12px">Prototipo da collaudare. Viteria e fasi del filo sono schematiche. L’animazione presuppone che il filo aderisca e che gli alberi non slittino.</p>
+<!-- @@LICENSE@@ -->
+<script>@@THREE@@</script>
+<script>
+const data=@@DATA@@,T=THREE;
+const canvas=document.querySelector('canvas'),renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+const scene=new T.Scene(),camera=new T.OrthographicCamera(-250,250,130,-130,1,1600);
+const colors={blu:0x26485f,azzurro:0x739bb5,verde:0x08867c,ambra:0xe7953c,acciaio:0xb6c1cc,metallo:0x8496a7,legno:0xd9bf98,nero:0x1e2c36,avorio:0xf8f2db};
+const objs=[];
+const decode=(s,A)=>new A(Uint8Array.from(atob(s),x=>x.charCodeAt(0)).buffer);
+for(let [group,color,pivot,spin,p,f] of data){
+  let g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(Float32Array.from(decode(p,Int16Array),x=>x*.01),3));g.setIndex(new T.BufferAttribute(decode(f,Uint16Array),1));g.computeVertexNormals();
+  let o=new T.Mesh(g,new T.MeshStandardMaterial({color:colors[color],flatShading:true,metalness:['acciaio','metallo'].includes(color)?.43:.05,roughness:.52}));
+  o.position.set(...pivot,0);o.castShadow=o.receiveShadow=true;scene.add(o);objs.push({o,spin,group})
+}
+function filo(n,r,d,p){
+  let o=new T.InstancedMesh(new T.TorusGeometry(r,d*.49,8,120),new T.MeshStandardMaterial({color:0xd47439,roughness:.39,metalness:.45}),n);
+  for(let i=0;i<n;i++)o.setMatrixAt(i,new T.Matrix4().makeTranslation(0,0,(i-(n-1)/2)*p));
+  o.castShadow=o.receiveShadow=true;scene.add(o);return o
+}
+const wire=filo(100,20.435,.87,27/31),first=filo(30,10.1175,.235,16/68),second=filo(30,10.3525,.235,-16/68);
+scene.background=new T.Color(0xeaf0f3);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+scene.add(new T.HemisphereLight(0xfffcf4,0xc6dce9,1.8));
+let key=new T.DirectionalLight(0xfffbec,2.4);key.position.set(-260,540,225);key.castShadow=true;
+Object.assign(key.shadow.camera,{left:-310,right:310,bottom:-310,top:310,near:1,far:1000});
+key.shadow.mapSize.set(2048,2048);key.shadow.normalBias=.22;key.shadow.bias=-.00015;scene.add(key);
+const fill=new T.DirectionalLight(0xe3f4ff,1.5);fill.position.set(160,150,-150);scene.add(fill);
+const home=document.getElementById('home'),step=document.getElementById('step'),slider=document.querySelector('input'),tabs=[...document.querySelectorAll('nav button')],output=document.querySelector('output');
+const modes=['G27','A16','R16','G27','prova'];
+let mode,az,el,zoom,drag;
+const fmt=(n,d=2)=>n.toLocaleString('it-IT',{maximumFractionDigits:d});
+function paint(){
+ const n=Number(slider.value),theta=2*Math.PI*(mode===2?n+30:n),p=[27/31,16/68,-16/68,27/31,0][mode];
+ const z=p*(n-[50,15,15,0,0][mode]);
+ for(let {o,spin,group} of objs){
+    o.visible=mode===4?['prova','mobile'].includes(group):['fisso','rotore','guida','ottico',modes[mode],mode===0||mode===3?'campo':'sonda'].includes(group);
+    o.rotation.z=spin*theta;
+    if(group==='guida')o.position.z=z;
+    if(group==='mobile')o.position.y=n;
+ }
+ wire.count=mode===0?Math.floor(n):mode===3?50:0;
+ first.count=mode===1?Math.floor(n):mode===2?30:0;second.count=mode===2?Math.floor(n):0;
+ let w=canvas.clientWidth,h=canvas.clientHeight,dim=[515,540,580,207,67][mode],sc=Math.min(w/dim,h/(dim*(mode===4?.96:.66)))*zoom;
+ renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));renderer.setSize(w,h,false);
+ Object.assign(camera,{left:-w/2/sc,right:w/2/sc,top:h/2/sc,bottom:-h/2/sc});
+ const aim=mode===4?new T.Vector3(0,2,0):mode===3?new T.Vector3(0,-9,-145):new T.Vector3(35,-49,0);
+ camera.up.set(0,1,0);camera.position.copy(aim).add(new T.Vector3(-Math.cos(az)*Math.cos(el),Math.sin(el),Math.sin(az)*Math.cos(el)).multiplyScalar(750));
+ camera.lookAt(aim);camera.updateProjectionMatrix();renderer.render(scene,camera);
+ output.textContent=mode===4?fmt(n)+' mm di scorrimento':mode===3?Math.round(n*32)+' / 32 di giro':fmt(n,4)+' giri  ·  '+fmt(n*Math.abs(p))+' mm';
+ step.disabled=mode===4?n===0:n>=Number(slider.max)
+}
+function reset(){
+ az=[.58,2.81,2.45,-1.23,-.81][mode];el=[.53,.61,.66,.29,.26][mode];zoom=1;paint()
+}
+function choose(i){
+ mode=i;tabs.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));slider.min=0;slider.max=[100,30,30,1,5][i];slider.step=i===4?.05:.03125;slider.value=[55,14,16,.125,4][i];
+ document.querySelector('label').textContent=i===4?'Apertura':'Giri';step.textContent=i===4?'Accosta':i===3?'+1 passo':'+1 giro';
+ document.querySelector('aside').textContent=['27 / 31   ·   0,871 mm per giro','16 / 68   ·   0,235 mm per giro','16 / 24 / 68   ·   corsa inversa','8 finestre   ·   due fasci','Ø 40 mm   ·   campione da 20 mm'][i];
+ document.querySelector('#msg').textContent=[
+ 'Gira la manovella e osserva il carrello verde. Per 100 giri percorre 87,10 mm. Il disco nero conta i giri del mandrino.',
+ 'Per il rocchetto piccolo togli le dime e usa bussola e rondelle. Il guidafilo percorre 7,06 mm in 30 giri.',
+ 'Dopo il cambio di tutte le ruote, quella intermedia inverte il carrello. Il mandrino continua nello stesso verso e il filo rimane intero.',
+ 'Le due barrette verdi stanno ai lati del disco. Il verso dipende da quale fascio cambia per primo. La manovella si ferma a mano.',
+ 'Sposta il cursore fino a zero. La metà azzurra scorre lungo il diametro di giunzione e i denti entrano nelle tasche interne. Le dime mantengono il centraggio.'
+ ][i];reset()
+}
+tabs.forEach((b,i)=>b.onclick=()=>choose(i));home.onclick=reset;
+step.onclick=()=>{slider.value=mode===4?0:+slider.value+(mode===3?1/32:1);paint()};
+slider.oninput=paint;
+canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY,az,el];canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(drag){az=drag[2]-(e.clientX-drag[0])*.009;el=Math.max(-1.54,Math.min(1.54,drag[3]+(e.clientY-drag[1])*.009));paint()}};
+canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.45,Math.min(5,zoom*Math.exp(-e.deltaY*.001)));paint()};
+document.getElementById('photo').onclick=()=>{
+ const link=document.createElement('a');link.download='Pohl-Avvolgitrice-'+(mode+1)+'.png';
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ renderer.setPixelRatio(2000/w);renderer.setSize(w,h,false);renderer.render(scene,camera);
+ link.href=canvas.toDataURL('image/png');link.click();paint()
+};
+window.onresize=paint;choose(0);
+</script></html>

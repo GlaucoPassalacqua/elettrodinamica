@@ -14,6 +14,14 @@ Aprire il file HTML scaricato in un browser con WebGL. Trascinare per ruotare il
 |---|---|
 | [![Sonda in misura](disegni/In-misura.png)](disegni/In-misura.png) | [![Selle e carrello](disegni/Supporti.png)](disegni/Supporti.png) |
 
+### Avvolgitrice manuale e contaspire
+
+[Guida e componenti](avvolgitrice/README.md) · [Kit da stampare e programma Arduino](avvolgitrice/Kit-avvolgitrice.zip?raw=1) · [Modello interattivo](avvolgitrice/Avvolgitrice-3D.html?raw=1)
+
+[![Avvolgitrice manuale con guidafilo e contaspire](avvolgitrice/Montaggio.png)](avvolgitrice/README.md)
+
+Per i gusci con incastri stampa prima il [provino breve](avvolgitrice/stl/01-Prova-breve.stl). Le nuove metà si usano in coppia. I vecchi piani senza denti rimangono disponibili. [Prove eseguite e collaudo da completare](avvolgitrice/Verifica.md).
+
 ### Per iniziare in laboratorio
 
 - [Quattro piani di stampa e 14 file singoli](stampa/Bobine-4-piani-e-singoli.zip?raw=1). La piastra e l’esploratrice stanno sullo stesso piano da stampare una volta. Vedi le [quantità e le alternative](stampa/README.md).

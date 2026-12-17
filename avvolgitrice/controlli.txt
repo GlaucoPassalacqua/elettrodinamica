@@ -1,0 +1,17 @@
+Sette diametri, tre denti per bordo maschio. Scorrimento campionato, ritenuta trasversale, dime e gusci adiacenti verificati.
+01-Prova-breve | 2 corpi | 55.6 × 40.0 × 20.0 mm
+02-Coppia-40 | 2 corpi | 56.6 × 42.0 × 119.6 mm
+03-Dima-x2 | 1 corpo | 102.8 × 103.0 × 34.0 mm
+04-Spalla-manovella | 1 corpo | 140.0 × 138.0 × 36.0 mm
+05-Spalla-ruote | 1 corpo | 140.0 × 138.0 × 36.0 mm
+06-Manovella-carrello | 7 corpi | 117.5 × 81.5 × 46.0 mm
+07-Contaspire | 7 corpi | 136.0 × 92.0 × 10.0 mm
+08-Campo | 2 corpi | 157.6 × 157.7 × 8.0 mm
+09-Sonda-andata | 2 corpi | 154.0 × 154.0 × 8.0 mm
+10-Sonda-ritorno | 3 corpi | 148.0 × 105.0 × 8.0 mm
+G27 / G31 | 65 posizioni | 0.870968 mm/giro | 100 giri | 87.097 mm
+A16 / A68 | 65 posizioni | 0.235294 mm/giro | 30 giri | 7.059 mm
+R16 / R24 / R68 | 65 posizioni | 0.235294 mm/giro | 30 giri | 7.059 mm
+Alberi, spalle, ruota ottica e portaled. Controllate sette posizioni del carrello e tre treni di ruote.
+Disco e raggi a 33 mm. Un giro campionato ogni 2 gradi produce 32 transizioni di Gray.
+Bussola e rondelle della sonda verificate sul modello originale.
